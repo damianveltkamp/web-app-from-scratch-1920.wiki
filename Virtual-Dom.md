@@ -97,4 +97,24 @@ export function renderElementToHTML(virtualElement) {
 ## Creating virtual components
 Because we are doing the component based approach we need a way to create the virtual components. Im going to use the header component as a example.
 
-<script src="https://gist.github.com/damian1997/b937284163e4c0295744c93630e7341e.js"></script>
+```javascript
+import BaseComponent from './baseComponent.mjs'
+import { renderComponent, createVirtualElement, updateComponent, renderElementToHTML } from '../virtualdom/virtualdom.mjs'
+
+export default class Header extends BaseComponent {
+	constructor(props) {
+		super(props)
+	}
+
+	createVirtualComponent(props,state) {
+		return createVirtualElement('header', {
+			children: [
+				createVirtualElement('div', {
+					children: ['Hey header component']
+				})
+			]
+		})
+	}
+}
+
+```
