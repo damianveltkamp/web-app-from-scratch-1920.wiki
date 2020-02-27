@@ -5,6 +5,24 @@
 * [Create your own virtual dom to understand it pt.2](https://medium.com/@aibolkussain/create-your-own-virtual-dom-to-understand-it-part-2-c85c4ffd15f0)
 
 ## Introduction
-This virtual dom combines the 3 guides by using the [diffing algorithm](https://dev.to/ycmjason/building-a-simple-virtual-dom-from-scratch-3d05) used in the first guide, and using the component based approach in the last 2 guides.
+This virtual dom combines the 3 guides by using the diffing algorithm used in the first guide, and using the component based approach in the last 2 guides.
 
+## Component based approach
+In the application we use components to render our DOM, every component is extended from a basecomponent.
+This component lets the other components make use of state and properties and it also lets the components update their own state by the use of a setState function that will update the component its been called from.
 
+```javascript
+import { updateComponent } from '../virtualdom/virtualdom.mjs'
+
+export default class BaseComponent {
+	constructor(props) {
+		this.props = props
+		this.state = {}
+	}
+
+	setState(state) {
+		this.state = Object.assign({}, state)
+		updateComponent(this)
+	}
+}
+```
