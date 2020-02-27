@@ -46,19 +46,13 @@ export function createVirtualElement( tagName, { attributes = {}, children = [],
 With this function we can create virtual elements inside our components like this:
 ```javascript
 return createVirtualElement('div', {
-			attributes: {
-				class: 'app'
-			},
-			children: [
-				this.header.createVirtualComponent(this.header.props,this.header.state),
-				createVirtualElement('main', {
-					children: [
-            createVirtualElement('div', {
-              attributes: { id: 'loading', class: 'loading-container hide' },
-            }),
-						state.page.createVirtualComponent(state.page.props, this.state)
-					]
-				})
-			]
+	attributes: {
+		class: 'app'
+	},
+	children: [
+		createVirtualElement('main', {
+			children: ['Hi there']
 		})
+	]
+})
 ```
