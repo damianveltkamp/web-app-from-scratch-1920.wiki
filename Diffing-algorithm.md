@@ -7,3 +7,13 @@ Thanks to [Thijs](https://github.com/iSirThijs/web-app-from-scratch-1920) for al
 * [Create your own virtual dom to understand it pt.1](https://medium.com/@aibolkussain/create-your-own-virtual-dom-to-understand-it-part-1-47b9b6fc6dfb)
 * [Create your own virtual dom to understand it pt.2](https://medium.com/@aibolkussain/create-your-own-virtual-dom-to-understand-it-part-2-c85c4ffd15f0)
 
+## Updating components
+I have explained how to create [virtual elements and components](https://github.com/damian1997/web-app-from-scratch-1920/wiki/Virtual-Dom) on this page, here i mentioned that the components extend a basecomponent that has a setState method. This method will call a updateComponent function that in turn calls the diffing algorithm to update the components virtual dom.
+
+```javascript
+export function updateComponent(component) {
+	let virtualComponent = component.createVirtualComponent(component.props, component.state)
+	component.base = diff(component.base, component.virtualElement, virtualComponent)
+}
+```
+
