@@ -79,6 +79,9 @@ if(virtualOldElement.tagName !== virtualNewElement.tagName) {
 You might have noticed that we have not done anything with attributes or children of the elements. Thats true so we need to write a diffing script for those aswel.
 
 ### Attribute diffing
+To see the difference in attributes we set the keys and values in newAttrs and go on to check if there are keys in oldAttrs that are not inside newAttrs. When this is the case the attribute should be removed and a patch should be pushed into the patches array.
+
+We then go on to patch the attributes and return the new node.
 ```javascript
 // Check if attributes or children are different and patch them
 const patchAttributes = diffAttrs(virtualOldElement.attributes, virtualNewElement.attributes)
@@ -111,3 +114,14 @@ function diffAttrs(oldAttrs, newAttrs) {
 }
 
 ```
+
+### Children diffing
+Now the only thing thats left is diffing the children, this wil be more complicated. 
+
+What can happen:
+#### oldChildren is longer then newChildren
+We loop through the oldChildren and call the diff function to see the difference between old nodes and new nodes. The excess children in oldChildren will be removed because we check if there is a newVirtualElement in the diff function and if there is not the node wil be removed
+
+#### oldChildren is shorter then newChildren
+We now do the same as the first case by diffing the old nodes and the nodes that are still left in newChildren will have to be created and add them to the parent element.
+
