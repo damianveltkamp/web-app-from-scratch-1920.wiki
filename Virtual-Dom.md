@@ -56,3 +56,40 @@ return createVirtualElement('div', {
 	]
 })
 ```
+
+## Rendering virtualelements to DOM
+Now that we have a virtual representation of what our DOM should look like we can start with writing a function that will render our virtual representation to the DOM.
+
+Things to look out for: 
+* checking if the virtualElement is a string. If that is the case return a textNode.
+* checking if tagName is a string (this wil become clear when we render components)
+* add attributes and eventlistners to the $element
+* recursively renderElementToHTML for children of html objects and apend them to $element
+
+
+```javascript
+export function renderElementToHTML(virtualElement) {
+	// The virtual element is a string: return a text node
+	if (typeof virtualElement === 'string')	return document.createTextNode(virtualElement);
+	
+	let {tagName, attributes, children, events} = virtualElement;
+	let $element;
+	if (typeof tagName === 'string') {
+		// The tagname is a 'valid' HTML so using it to render
+		$element = document.createElement(tagName);
+		
+		// set it's attribute
+		for (const [key, value] of Object.entries(attributes)) {
+			$element.setAttribute(key, value);
+		}
+
+		for (const [event, callback] of Object.entries(events)) {
+			$element.addEventListener(event, callback);
+		}
+
+	}
+
+	(children || []).forEach(child =>$element.appendChild(renderElementToHTML(child)));
+	return $element;
+}
+```
