@@ -7,174 +7,160 @@ Thanks to [Thijs](https://github.com/iSirThijs/web-app-from-scratch-1920) for al
 * [Create your own virtual dom to understand it pt.1](https://medium.com/@aibolkussain/create-your-own-virtual-dom-to-understand-it-part-1-47b9b6fc6dfb)
 * [Create your own virtual dom to understand it pt.2](https://medium.com/@aibolkussain/create-your-own-virtual-dom-to-understand-it-part-2-c85c4ffd15f0)
 
-## Introduction
-This virtual dom combines the 3 guides by using the diffing algorithm used in the first guide, and using the component based approach in the last 2 guides.
-
-## Component based approach
-In the application we use components to render our DOM, every component is extended from a basecomponent.
-This component lets the other components make use of state and properties and it also lets the components update their own state by the use of a setState function that will update the component its been called from.
+## Updating components
+I have explained how to create [virtual elements and components](https://github.com/damian1997/web-app-from-scratch-1920/wiki/Virtual-Dom) on this page, here i mentioned that the components extend a basecomponent that has a setState method. This method will call a updateComponent function that in turn calls the diffing algorithm to update the components virtual dom.
 
 ```javascript
-import { updateComponent } from '../virtualdom/virtualdom.mjs'
-
-export default class BaseComponent {
-	constructor(props) {
-		this.props = props
-		this.state = {}
-	}
-
-	setState(state) {
-		this.state = Object.assign({}, state)
-		updateComponent(this)
-	}
+export function updateComponent(component) {
+	let virtualComponent = component.createVirtualComponent(component.props, component.state)
+	component.base = diff(component.base, component.virtualElement, virtualComponent)
 }
 ```
 
-## Creating virtual elements
-The creation of js objects for elements to be represented as real HTML elements is done by the createVirtualElement function. This function makes a object with tagName, attributes, children and events.
+So now when the state of the App is updated we want the DOM in our browser to change to represent the new state of the app. So we have to see what the difference between the new virtual DOM and the old virtual DOM is.
+
+We call our diffing function and want to get the $element (wich is the base of the component) and we want the oldVirtualElement and newVirtualElement aswel as the parent
 
 ```javascript
-export function createVirtualElement( tagName, { attributes = {}, children = [], events = {} } = {} ) {
-	const virtualElement = Object.create(null)
-	Object.assign(virtualElement, {
-		tagName,
-		attributes,
-		children,
-		events
-	})
-	return virtualElement
+export function diff($element, virtualOldElement, virtualNewElement, parent) {
 }
 ```
 
-With this function we can create virtual elements inside our components like this:
+First thing what we need to check is if there are any new elements and if there is no we can just remove that element.
 ```javascript
-return createVirtualElement('div', {
-	attributes: {
-		class: 'app'
-	},
-	children: [
-		createVirtualElement('main', {
-			children: ['Hi there']
-		})
-	]
-})
+// There are no new elements so they can be removed	
+	if(virtualNewElement === undefined) {
+		$element.remove()
+		return undefined
+	}
 ```
 
-## Rendering virtualelements to DOM
-Now that we have a virtual representation of what our DOM should look like we can start with writing a function that will render our virtual representation to the DOM.
+If there is a new element we go on to check if the new element and old element are of type string. If that is true we check if the value is the same or not.
+```javascript
+if(typeof virtualNewElement === 'string' || typeof virtualOldElement === 'string') {
+	// Check if the string is same as old string
+	if(virtualOldElement !== virtualNewElement) {
+		let $newNode = renderElementToHTML(virtualNewElement)
+		$element.replaceWith($newNode)
+		return $newNode
+	} else return $element
+}
+```
 
-Things to look out for: 
-* checking if the virtualElement is a string. If that is the case return a textNode.
-* checking if tagName is a string (this wil become clear when we render components)
-* add attributes and eventlistners to the $element
-* recursively renderElementToHTML for children of html objects and append them to $element
+What happens in the above pice code when the elements are not of the same value is that there will be a creation of a new HTML element and the previous node will be replaced by the new node.
 
+But there is another case we need to catch and that is when both elements are of a different type. When the elements are of different types you can just render the new virtual element to html and replace the old note, but there is 1 more possibility and that is that the new virtual element is a function (component) we then need to create that component and give it a base and virtualOldelement that can be used when the component gets updated later. We then just replace te old node with the new node and thats done.
 
 ```javascript
-export function renderElementToHTML(virtualElement) {
-	// The virtual element is a string: return a text node
-	if (typeof virtualElement === 'string')	return document.createTextNode(virtualElement);
-	
-	let {tagName, attributes, children, events} = virtualElement;
-	let $element;
-	if (typeof tagName === 'string') {
-		// The tagname is a 'valid' HTML so using it to render
-		$element = document.createElement(tagName);
-		
-		// set it's attribute
-		for (const [key, value] of Object.entries(attributes)) {
-			$element.setAttribute(key, value);
+// Both elements are of a different type
+if(virtualOldElement.tagName !== virtualNewElement.tagName) {
+			
+	// element is a component
+	if(typeof virtualNewElement.tagName === 'function') {
+	        const component = new virtualNewElement.tagName(virtualNewElement.props)
+		const virtualComponent = component.createVirtualComponent(component.props, component.state)
+		let $newNode = renderElementToHTML(virtualComponent)
+
+		component.base = $newNode
+		component.virtualOldElement = virtualComponent
+		$element.replaceWith($newNode)
+		return $newNode
+	}
+			
+	// Replace old element with new element
+	let $newNode = renderElementToHTML(virtualNewElement);
+	$element.replaceWith($newNode);
+	return $newNode;
+
+}
+```
+
+## Not quite done yet
+You might have noticed that we have not done anything with attributes or children of the elements. Thats true so we need to write a diffing script for those aswel.
+
+### Attribute diffing
+To see the difference in attributes we set the keys and values in newAttrs and go on to check if there are keys in oldAttrs that are not inside newAttrs. When this is the case the attribute should be removed and a patch should be pushed into the patches array.
+
+We then go on to patch the attributes and return the new node.
+```javascript
+// Check if attributes or children are different and patch them
+const patchAttributes = diffAttrs(virtualOldElement.attributes, virtualNewElement.attributes)
+
+function diffAttrs(oldAttrs, newAttrs) {
+	const patches = [];
+
+	for(const [key, value] of Object.entries(newAttrs)) {
+		patches.push($node => {
+			$node.setAttribute(key, value);
+			return $node;
+		});
+	}
+
+	for (const key in oldAttrs){
+		if(!(key in newAttrs)) {
+			patches.push($node => {
+				$node.removeAttribute(key);
+				return $node;
+			});
 		}
+	}
 
-		for (const [event, callback] of Object.entries(events)) {
-			$element.addEventListener(event, callback);
+	return $node => {
+		for(const patch of patches){
+			patch($node);
 		}
-
-	}
-
-	(children || []).forEach(child =>$element.appendChild(renderElementToHTML(child)));
-	return $element;
-}
-```
-
-## Creating virtual components
-Because we are doing the component based approach we need a way to create the virtual components. Im going to use the header component as a example.
-
-```javascript
-import BaseComponent from './baseComponent.mjs'
-import { renderComponent, createVirtualElement, updateComponent, renderElementToHTML } from '../virtualdom/virtualdom.mjs'
-
-export default class Header extends BaseComponent {
-	constructor(props) {
-		super(props)
-	}
-
-	createVirtualComponent(props,state) {
-		return createVirtualElement('header', {
-			children: [
-				createVirtualElement('div', {
-					children: ['Hey header component']
-				})
-			]
-		})
-	}
+		return $node;
+	};
 }
 
 ```
 
-In the code above you see that the Header class has a function called createVirtualComponent, this function consists of virtualElements. This wil return and Object representing the virtual dom of this components.
+### Children diffing
+Now the only thing thats left is diffing the children, this wil be more complicated. 
 
-### Rendering the virtual component
-To start rendering the virtual component we need to add some functionality to our renderElementToHTML function so it can handle the rendering of components.
+What can happen:
+#### oldChildren is longer then newChildren
+We loop through the oldChildren and call the diff function to see the difference between old nodes and new nodes. The excess children in oldChildren will be removed because we check if there is a newVirtualElement in the diff function and if there is not the node wil be removed
 
-we do this by adding this else if statement
+#### oldChildren is shorter then newChildren
+We now do the same as the first case by diffing the old nodes and the nodes that are still left in newChildren will have to be created and add them to the parent element.
+
 ```javascript
-else if(typeof tagName === 'function') {
-		const component = new tagName();
-		const renderedComponent = component.createVirtualComponent(component.props, component.state);
-		$element = renderElementToHTML(renderedComponent);
-		
-		component.base = $element;
-		component.virtualElement = renderedComponent;
-	}
+const childPatches = [];
+oldVirtualChildren.forEach((oldVirtualChild, i) => {
+	childPatches.push(($node) => diff($node, oldVirtualChild, newVirtualChildren[i]));
+});
 ```
+In the above piece code we handle the diffing between the oldVirtualChildren and the newVirtualChildren and push them into the childPatches array. This now contains all the oldVirtualChildren but with its patched values.
 
-The code above will trigger when we but our Header class inside a createVirtualElement function since Header is a class the else if statement will be true. 
-
-We start by creating a component and call the components createVirtualComponent method to get the virtual representation of that component. We then render that virtual representation to real HTML and save that into the base of the component so we can later use this to write the diffing algorithm. We also save the virtual representation of the dom to our component.
-
-## Mounting VDOM to the window
-Now that we have all the functionality to create virtual components and virtual elements we can start mounting it to the browser window. We do this by creating a App component that will be behaving as the parent for all its child components. 
+Now if there are any newChildren that were not yet in oldChildren we need to push them in a additionalPatches array.
 
 ```javascript
-export default class App extends Component {
-	constructor(props) {
-		super(props)
-		this.virtualElement = this.createVirtualComponent(this.props, this.state)
-		this.base = renderElementToHTML(this.virtualElement)
-	}
-
-	createVirtualComponent(props,state) {
-		return createVirtualElement('div', {
-			attributes: {
-				class: 'app'
-			},
-			children: [
-				this.header.createVirtualComponent(this.header.props,this.header.state),
-			]
-		})
-	}
+const additionalPatches = [];
+for (const additionalVirtualChild of newVirtualChildren.slice(oldVirtualChildren.length)) {
+	additionalPatches.push($node => {
+		$node.appendChild(renderElementToHTML(additionalVirtualChild));
+		return $node;
+	});
 }
 ```
 
+Now we have 2 arrays, 1 with the patches for the old elements and 1 with patches to create new elements that were not yet there.
+
+There are 2 thing now left to do:
+* Apply the patches for the old children to the old $child element
+* Apply the additionalPatches to the $parent element (because these patches only need to be appended and there is no old element to be patched)
+
 ```javascript
-const render = ($element, parent) => {
-	parent.appendChild($element)
-}
+return $parent => {
+	for (const patch of additionalPatches){
+		patch($parent);
+	}
 
-const app = new App()
+	for (const [patch, $child] of zip(childPatches, $parent.childNodes)) {
+		patch($child);
+	}
 
-render(app.base, document.body)
+	return $parent;
+};
 ```
-
-Now all thats left is implementing the diffing algorithm that is based on the first guide mentioned. I will be explaining the functionality of this script [on this page](https://github.com/damian1997/web-app-from-scratch-1920/wiki/Diffing-algorithm)
