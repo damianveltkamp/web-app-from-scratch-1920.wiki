@@ -26,3 +26,39 @@ export default class BaseComponent {
 	}
 }
 ```
+
+## Creating virtual elements
+The creation of js objects for elements to be represented as real HTML elements is done by the createVirtualElement function. This function makes a object with tagName, attributes, children and events.
+
+```javascript
+export function createVirtualElement( tagName, { attributes = {}, children = [], events = {} } = {} ) {
+	const virtualElement = Object.create(null)
+	Object.assign(virtualElement, {
+		tagName,
+		attributes,
+		children,
+		events
+	})
+	return virtualElement
+}
+```
+
+With this function we can create virtual elements inside our components like this:
+```javascript
+return createVirtualElement('div', {
+			attributes: {
+				class: 'app'
+			},
+			children: [
+				this.header.createVirtualComponent(this.header.props,this.header.state),
+				createVirtualElement('main', {
+					children: [
+            createVirtualElement('div', {
+              attributes: { id: 'loading', class: 'loading-container hide' },
+            }),
+						state.page.createVirtualComponent(state.page.props, this.state)
+					]
+				})
+			]
+		})
+```
