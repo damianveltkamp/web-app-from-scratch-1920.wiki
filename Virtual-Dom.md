@@ -1,3 +1,6 @@
+## Honourable mention
+Thanks to [Thijs](https://github.com/iSirThijs/web-app-from-scratch-1920) for all the help he provided with coming up with solutions on writing this VDOM, he has been of great help so check him out.
+
 ## Resources used to build this virtual dom
 
 * [Building a simple vdom from scratch](https://dev.to/ycmjason/building-a-simple-virtual-dom-from-scratch-3d05)
