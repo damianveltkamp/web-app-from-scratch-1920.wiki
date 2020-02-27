@@ -173,3 +173,5 @@ const app = new App()
 
 render(app.base, document.body)
 ```
+
+Now all thats left is implementing the diffing algorithm that is based on the first guide mentioned. I will be explaining the functionality of this script [on this page](https://github.com/damian1997/web-app-from-scratch-1920/wiki/Diffing-algorithm)
