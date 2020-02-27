@@ -23,9 +23,55 @@ We call our diffing function and want to get the $element (wich is the base of t
 
 ```javascript
 export function diff($element, virtualOldElement, virtualNewElement, parent) {
+}
+```
+
+First thing what we need to check is if there are any new elements and if there is no we can just remove that element.
+```javascript
+// There are no new elements so they can be removed	
 	if(virtualNewElement === undefined) {
 		$element.remove()
 		return undefined
 	}
+```
+
+If there is a new element we go on to check if the new element and old element are of type string. If that is true we check if the value is the same or not.
+```javascript
+if(typeof virtualNewElement === 'string' || typeof virtualOldElement === 'string') {
+	// Check if the string is same as old string
+	if(virtualOldElement !== virtualNewElement) {
+		let $newNode = renderElementToHTML(virtualNewElement)
+		$element.replaceWith($newNode)
+		return $newNode
+	} else return $element
 }
 ```
+
+What happens in the above pice code when the elements are not of the same value is that there will be a creation of a new HTML element and the previous node will be replaced by the new node.
+
+But there is another case we need to catch and that is when both elements are of a different type. When the elements are of different types you can just render the new virtual element to html and replace the old note, but there is 1 more possibility and that is that the new virtual element is a function (component) we then need to create that component and give it a base and virtualOldelement that can be used when the component gets updated later. We then just replace te old node with the new node and thats done.
+
+```javascript
+// Both elements are of a different type
+if(virtualOldElement.tagName !== virtualNewElement.tagName) {
+			
+	// element is a component
+	if(typeof virtualNewElement.tagName === 'function') {
+	        const component = new virtualNewElement.tagName(virtualNewElement.props)
+		const virtualComponent = component.createVirtualComponent(component.props, component.state)
+		let $newNode = renderElementToHTML(virtualComponent)
+
+		component.base = $newNode
+		component.virtualOldElement = virtualComponent
+		$element.replaceWith($newNode)
+		return $newNode
+	}
+			
+	// Replace old element with new element
+	let $newNode = renderElementToHTML(virtualNewElement);
+	$element.replaceWith($newNode);
+	return $newNode;
+
+}
+```
+
