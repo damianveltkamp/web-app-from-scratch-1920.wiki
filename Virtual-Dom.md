@@ -144,6 +144,27 @@ We start by creating a component and call the components createVirtualComponent 
 Now that we have all the functionality to create virtual components and virtual elements we can start mounting it to the browser window. We do this by creating a App component that will be behaving as the parent for all its child components. 
 
 ```javascript
+export default class App extends Component {
+	constructor(props) {
+		super(props)
+		this.virtualElement = this.createVirtualComponent(this.props, this.state)
+		this.base = renderElementToHTML(this.virtualElement)
+	}
+
+	createVirtualComponent(props,state) {
+		return createVirtualElement('div', {
+			attributes: {
+				class: 'app'
+			},
+			children: [
+				this.header.createVirtualComponent(this.header.props,this.header.state),
+			]
+		})
+	}
+}
+```
+
+```javascript
 const render = ($element, parent) => {
 	parent.appendChild($element)
 }
