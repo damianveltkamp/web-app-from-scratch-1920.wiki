@@ -75,3 +75,39 @@ if(virtualOldElement.tagName !== virtualNewElement.tagName) {
 }
 ```
 
+## Not quite done yet
+You might have noticed that we have not done anything with attributes or children of the elements. Thats true so we need to write a diffing script for those aswel.
+
+### Attribute diffing
+```javascript
+// Check if attributes or children are different and patch them
+const patchAttributes = diffAttrs(virtualOldElement.attributes, virtualNewElement.attributes)
+
+function diffAttrs(oldAttrs, newAttrs) {
+	const patches = [];
+
+	for(const [key, value] of Object.entries(newAttrs)) {
+		patches.push($node => {
+			$node.setAttribute(key, value);
+			return $node;
+		});
+	}
+
+	for (const key in oldAttrs){
+		if(!(key in newAttrs)) {
+			patches.push($node => {
+				$node.removeAttribute(key);
+				return $node;
+			});
+		}
+	}
+
+	return $node => {
+		for(const patch of patches){
+			patch($node);
+		}
+		return $node;
+	};
+}
+
+```
