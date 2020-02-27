@@ -64,7 +64,7 @@ Things to look out for:
 * checking if the virtualElement is a string. If that is the case return a textNode.
 * checking if tagName is a string (this wil become clear when we render components)
 * add attributes and eventlistners to the $element
-* recursively renderElementToHTML for children of html objects and apend them to $element
+* recursively renderElementToHTML for children of html objects and append them to $element
 
 
 ```javascript
