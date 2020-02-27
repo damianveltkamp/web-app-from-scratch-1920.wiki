@@ -17,3 +17,15 @@ export function updateComponent(component) {
 }
 ```
 
+So now when the state of the App is updated we want the DOM in our browser to change to represent the new state of the app. So we have to see what the difference between the new virtual DOM and the old virtual DOM is.
+
+We call our diffing function and want to get the $element (wich is the base of the component) and we want the oldVirtualElement and newVirtualElement aswel as the parent
+
+```javascript
+export function diff($element, virtualOldElement, virtualNewElement, parent) {
+	if(virtualNewElement === undefined) {
+		$element.remove()
+		return undefined
+	}
+}
+```
