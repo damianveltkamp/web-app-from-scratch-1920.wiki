@@ -1,0 +1,1 @@
+In this wiki i wil go more in depth into how this application has been build.
