@@ -118,3 +118,24 @@ export default class Header extends BaseComponent {
 }
 
 ```
+
+In the code above you see that the Header class has a function called createVirtualComponent, this function consists of virtualElements. This wil return and Object representing the virtual dom of this components.
+
+### Rendering the virtual component
+To start rendering the virtual component we need to add some functionality to our renderElementToHTML function so it can handle the rendering of components.
+
+we do this by adding this else if statement
+```javascript
+else if(typeof tagName === 'function') {
+		const component = new tagName();
+		const renderedComponent = component.createVirtualComponent(component.props, component.state);
+		$element = renderElementToHTML(renderedComponent);
+		
+		component.base = $element;
+		component.virtualElement = renderedComponent;
+	}
+```
+
+The code above will trigger when we but our Header class inside a createVirtualElement function since Header is a class the else if statement will be true. 
+
+We start by creating a component and call the components createVirtualComponent method to get the virtual representation of that component. We then render that virtual representation to real HTML and save that into the base of the component so we can later use this to write the diffing algorithm. We also save the virtual representation of the dom to our component.
