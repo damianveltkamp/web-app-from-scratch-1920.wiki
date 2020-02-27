@@ -130,19 +130,19 @@ export default class Header extends BaseComponent {
 										createVirtualElement('input', {
 											attributes: {type: 'search', placeholder: 'repository'}
 										}),
-										createVirtualElement('button', {
+									createVirtualElement('button', {
 											attributes: {type: 'submit'},
-											children: ['Search repository']
-										})
-									]
-								})
-							]
-						})
+										children: ['Search repository']
+									})
+								]
+							})
+						]
+					})
 
-					]
-				})
-			]
-		})
-	}
+				]
+			})
+		]
+	})
+    }
 }
 ```
