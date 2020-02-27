@@ -139,3 +139,16 @@ else if(typeof tagName === 'function') {
 The code above will trigger when we but our Header class inside a createVirtualElement function since Header is a class the else if statement will be true. 
 
 We start by creating a component and call the components createVirtualComponent method to get the virtual representation of that component. We then render that virtual representation to real HTML and save that into the base of the component so we can later use this to write the diffing algorithm. We also save the virtual representation of the dom to our component.
+
+## Mounting VDOM to the window
+Now that we have all the functionality to create virtual components and virtual elements we can start mounting it to the browser window. We do this by creating a App component that will be behaving as the parent for all its child components. 
+
+```javascript
+const render = ($element, parent) => {
+	parent.appendChild($element)
+}
+
+const app = new App()
+
+render(app.base, document.body)
+```
