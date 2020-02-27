@@ -125,3 +125,22 @@ We loop through the oldChildren and call the diff function to see the difference
 #### oldChildren is shorter then newChildren
 We now do the same as the first case by diffing the old nodes and the nodes that are still left in newChildren will have to be created and add them to the parent element.
 
+```javascript
+const childPatches = [];
+oldVirtualChildren.forEach((oldVirtualChild, i) => {
+	childPatches.push(($node) => diff($node, oldVirtualChild, newVirtualChildren[i]));
+});
+```
+In the above piece code we handle the diffing between the oldVirtualChildren and the newVirtualChildren and push them into the childPatches array. This now contains all the oldVirtualChildren but with its patched values.
+
+Now if there are any newChildren that were not yet in oldChildren we need to push them in a additionalPatches array.
+
+```javascript
+const additionalPatches = [];
+for (const additionalVirtualChild of newVirtualChildren.slice(oldVirtualChildren.length)) {
+	additionalPatches.push($node => {
+		$node.appendChild(renderElementToHTML(additionalVirtualChild));
+		return $node;
+	});
+}
+```
